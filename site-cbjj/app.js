@@ -209,6 +209,32 @@
   });
   renderBelt("blue");
 
+  /* Flags example: belt buttons switch the not-allowed flag rash guard image */
+  var flagBtns = Array.prototype.slice.call(document.querySelectorAll("[data-flag-belt]"));
+  var flagImg = document.getElementById("flag-rash-photo");
+  var FLAG_NAMES = {
+    en: { white: "white", grey: "grey", yellow: "yellow", orange: "orange", green: "green", blue: "blue", purple: "purple", brown: "brown", black: "black" },
+    pt: { white: "branca", grey: "cinza", yellow: "amarela", orange: "laranja", green: "verde", blue: "azul", purple: "roxa", brown: "marrom", black: "preta" }
+  };
+  function renderFlagBelt(key) {
+    if (!flagImg || !FLAG_NAMES.en[key]) return;
+    var lang = flagImg.getAttribute("data-flag-lang") === "pt" ? "pt" : "en";
+    flagBtns.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-flag-belt") === key ? "true" : "false");
+    });
+    var src = flagImg.getAttribute("src").replace(/flags-rashguard-[a-z]+-not-allowed/, "flags-rashguard-" + key + "-not-allowed");
+    flagImg.src = src;
+    flagImg.setAttribute("data-zoom", src);
+    flagImg.alt = lang === "pt"
+      ? "Não permitido: rash guard com uma bandeira fictícia estampada no corpo todo e em uma manga; a outra manga toda na cor da graduação (faixa " + FLAG_NAMES.pt[key] + " mostrada)."
+      : "Not allowed: rash guard with a fictional flag printed over the whole body and on one sleeve; the other sleeve is entirely in the rank color (" + FLAG_NAMES.en[key] + " belt shown).";
+  }
+  flagBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      renderFlagBelt(btn.getAttribute("data-flag-belt"));
+    });
+  });
+
   /* Explorador de cores do kimono — desenho oficial das áreas de patch, só o tecido muda */
   var giImg = document.getElementById("gi-color-img");
   var giLabel = document.getElementById("gi-color-label");
