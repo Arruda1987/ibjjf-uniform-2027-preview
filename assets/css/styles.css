@@ -455,3 +455,6 @@ ul.rules li, ol.rules li { margin: 0 0 .4rem; }
 }
 .hotspot:hover, .hotspot[aria-pressed="true"] { border-color: var(--ibjjf-primary); box-shadow: inset 0 0 0 1px #fff; }
 @media (max-width: 576px) { .hotspot { width: var(--m); height: var(--m); font-size: clamp(.44rem, 1.45cqw, .72rem); } }
+
+/* No-Gi flags/logos examples: denied outline (same red as the denied GI preview), square corners */
+.flag-example img { border: 1px solid var(--ibjjf-gray); outline: 2px solid #a11; outline-offset: -3px; }

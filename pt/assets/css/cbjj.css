@@ -119,3 +119,6 @@ h3 { color: #0d3a2d; }
 }
 
 .hero .page-title { border-left: 0; padding-left: 0; text-transform: uppercase; }
+
+/* No-Gi flags/logos examples: denied outline (same red as the denied GI preview), square corners */
+.flag-example img { border: 1px solid var(--ibjjf-gray); outline: 2px solid #a11; outline-offset: -3px; }
