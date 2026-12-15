@@ -211,6 +211,68 @@
   renderBelt("blue");
 
 
+
+  /* Flags/logos carousel: one frame, crossfade every 3 s, pauses on hover/tap */
+  (function () {
+    var root = document.getElementById("flags-carousel");
+    if (!root) return;
+    var slides = Array.prototype.slice.call(root.querySelectorAll(".flags-slide"));
+    var dots = Array.prototype.slice.call(root.querySelectorAll(".flags-dot"));
+    var caption = root.querySelector(".flags-carousel-caption");
+    var DELAY = 3000, FADE = 700;
+    var idx = 0, timer = null, hovering = false, tapPaused = false, inView = true;
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function show(n) {
+      idx = (n + slides.length) % slides.length;
+      slides.forEach(function (s, i) {
+        var on = i === idx;
+        s.classList.toggle("is-active", on);
+        s.setAttribute("aria-hidden", on ? "false" : "true");
+        var img = s.querySelector("img");
+        if (img) img.tabIndex = on ? 0 : -1;
+      });
+      dots.forEach(function (d, i) { d.setAttribute("aria-pressed", i === idx ? "true" : "false"); });
+      if (caption) caption.textContent = slides[idx].getAttribute("data-caption") || "";
+    }
+    function load(n) {
+      var img = slides[(n + slides.length) % slides.length].querySelector("img");
+      if (img && img.loading === "lazy") img.loading = "eager";
+    }
+    function stop() { if (timer) { clearTimeout(timer); timer = null; } }
+    function schedule() {
+      stop();
+      if (reduced || hovering || tapPaused || !inView || document.hidden) return;
+      timer = setTimeout(function () {
+        show(idx + 1);
+        load(idx + 1);
+        schedule();
+      }, DELAY);
+    }
+
+    root.addEventListener("mouseenter", function () { hovering = true; stop(); });
+    root.addEventListener("mouseleave", function () { hovering = false; schedule(); });
+    root.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch" || e.pointerType === "pen") { tapPaused = true; stop(); }
+    });
+    document.addEventListener("pointerdown", function (e) {
+      if (tapPaused && !root.contains(e.target)) { tapPaused = false; schedule(); }
+    });
+    document.addEventListener("visibilitychange", schedule);
+    dots.forEach(function (d, i) {
+      d.addEventListener("click", function () { show(i); load(i + 1); schedule(); });
+    });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (entries) {
+        inView = entries[0].isIntersecting;
+        if (inView) load(idx + 1);
+        schedule();
+      }, { threshold: 0.2 }).observe(root);
+    }
+    show(0);
+    schedule();
+  })();
+
   /* Gi color explorer — official patch-area drawing, fabric only */
   var giImg = document.getElementById("gi-color-img");
   var giLabel = document.getElementById("gi-color-label");
